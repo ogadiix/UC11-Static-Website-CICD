@@ -41,14 +41,13 @@ S3 versioning preserves previous object versions, **but S3 versioning alone is n
    ```bash
    aws s3api list-object-versions --bucket <PRODUCTION_BUCKET> --prefix index.html
    ```
-2. Restore the previous known-good version (or re-run the last known-good CodePipeline execution / copy the previous artifact into Production S3):
+2. Restore the previous known-good version (for single-file fixes, copy the prior versionId; for multi-file Vite releases with hashed `assets/*.js|css`, download and extract the prior `BuildArtifact` zip from `uc11-static-website-cicd-artifacts-382767785200` or re-trigger the known-good commit):
    ```bash
    aws s3api copy-object \
      --bucket <PRODUCTION_BUCKET> \
      --copy-source "<PRODUCTION_BUCKET>/index.html?versionId=<PREVIOUS_VERSION_ID>" \
      --key index.html
    ```
-   *(For multi-file releases, re-deploy the prior `BuildArtifact` zip from the Artifacts S3 bucket or re-trigger the known-good commit.)*
 3. Invalidate the Production CloudFront cache so edge nodes serve the restored version immediately:
    ```bash
    ./scripts/invalidate-cloudfront.sh <PRODUCTION_DISTRIBUTION_ID> "/*"

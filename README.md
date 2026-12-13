@@ -79,7 +79,8 @@ No custom domain is currently attached (`enable_custom_domain = false`). Staging
 
 ---
 
-## Live URLs (Updated After Deployment)
+## Live URLs & Current Deployment Status
 
-- **Staging URL**: *Pending Terraform apply & pipeline execution*
-- **Production URL**: *Pending Manual Approval & pipeline execution*
+- **Staging S3 & Pipeline**: Provisioned & verified in `us-east-1` (`uc11-static-website-cicd-pipeline` executions `f400a223` & `6a764f3b` deployed `dist/` to private `uc11-static-website-cicd-staging-382767785200` and paused at `ManualApproval`).
+- **Staging CloudFront HTTPS URL**: *Pending AWS Support Case `179716521100392` (CloudFront account verification)*
+- **Production CloudFront HTTPS URL**: *Pending CloudFront verification & `ManualApproval`*
