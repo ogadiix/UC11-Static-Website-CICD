@@ -79,15 +79,16 @@ resource "aws_codebuild_project" "invalidate" {
         build:
           commands:
             - |
+              set -e
               if [ "$DISTRIBUTION_ID" = "PENDING_CLOUDFRONT_VERIFICATION" ]; then
                 echo "TEMPORARY SKIP: CloudFront distribution not yet provisioned (AWS Support Case 179716521100392). Cache invalidation skipped; NOT a live invalidation."
-                exit 0
+              else
+                echo "Invalidating CloudFront distribution $DISTRIBUTION_ID"
+                INVALIDATION_ID=$(aws cloudfront create-invalidation --distribution-id "$DISTRIBUTION_ID" --paths "/*" --query 'Invalidation.Id' --output text)
+                echo "Created invalidation $INVALIDATION_ID; waiting for completion..."
+                aws cloudfront wait invalidation-completed --distribution-id "$DISTRIBUTION_ID" --id "$INVALIDATION_ID"
+                echo "CloudFront invalidation $INVALIDATION_ID completed."
               fi
-            - echo "Invalidating CloudFront distribution $DISTRIBUTION_ID"
-            - INVALIDATION_ID=$(aws cloudfront create-invalidation --distribution-id "$DISTRIBUTION_ID" --paths "/*" --query 'Invalidation.Id' --output text)
-            - echo "Created invalidation $INVALIDATION_ID; waiting for completion..."
-            - aws cloudfront wait invalidation-completed --distribution-id "$DISTRIBUTION_ID" --id "$INVALIDATION_ID"
-            - echo "CloudFront invalidation $INVALIDATION_ID completed."
     EOT
   }
 
