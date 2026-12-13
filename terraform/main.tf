@@ -10,9 +10,8 @@ terraform {
 }
 
 # Single AWS provider in us-east-1.
-# Because primary regional resources (S3, CodePipeline, CodeBuild, ACM, artifact
-# bucket, and Terraform state) all reside in us-east-1, no secondary ACM
-# provider alias is required. CloudFront and IAM remain global services.
+# All regional resources (S3, CodePipeline, CodeBuild, ACM, artifact bucket,
+# and Terraform state) reside in us-east-1. CloudFront and IAM are global.
 provider "aws" {
   region = var.aws_region
 
@@ -23,4 +22,11 @@ provider "aws" {
       ManagedBy   = "Terraform"
     }
   }
+}
+
+data "aws_caller_identity" "current" {}
+
+locals {
+  account_id  = data.aws_caller_identity.current.account_id
+  name_prefix = var.project_name
 }

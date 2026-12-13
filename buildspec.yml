@@ -1,0 +1,39 @@
+version: 0.2
+
+env:
+  variables:
+    VITE_DEPLOY_TARGET: "S3 + CloudFront (OAC)"
+
+phases:
+  install:
+    runtime-versions:
+      nodejs: 22
+    commands:
+      - echo "Installing npm dependencies..."
+      - npm ci
+
+  pre_build:
+    commands:
+      - echo "Running lint and security audit..."
+      - npm run lint
+      - npm audit --audit-level=high || true
+
+  build:
+    commands:
+      - echo "Building and minifying static website..."
+      - export VITE_COMMIT_SHA="${CODEBUILD_RESOLVED_SOURCE_VERSION:-unknown}"
+      - export VITE_BUILD_VERSION="1.0.${CODEBUILD_BUILD_NUMBER:-0}"
+      - export VITE_BUILD_TIMESTAMP="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+      - npm run build
+      - test -f dist/index.html
+
+  post_build:
+    commands:
+      - echo "Running post-build artifact verification..."
+      - npm test
+      - ls -la dist/
+
+artifacts:
+  base-directory: dist
+  files:
+    - "**/*"
