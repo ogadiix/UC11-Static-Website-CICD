@@ -1,6 +1,8 @@
 # UC11 Architecture & Well-Architected Design
 
-## System Architecture Diagram
+## Designed Target Architecture Diagram
+
+> **Deployment Note**: The diagram below shows the complete **designed target architecture**. Currently, `29/34` main resources (S3 buckets, OACs, IAM, CodeBuild, 7-stage CodePipeline, CloudWatch logs/dashboard/alarm) and `4/4` bootstrap resources are **live**, while the **2 CloudFront distributions** and 3 dependent resources (`enable_cloudfront = true`) are **pending AWS Support Case `179716521100392`**.
 
 ```mermaid
 flowchart LR

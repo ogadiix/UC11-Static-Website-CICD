@@ -135,15 +135,24 @@ terraform destroy
 
 ---
 
-## 8. Verified Test Results & Live Status
+## 8. Verified Test Results & Live vs. Pending AWS Status
+
+### Live in AWS (`us-east-1`, `29/34` Main + `4/4` Bootstrap Resources)
+- **Terraform State Bucket (`4/4`)**: `uc11-terraform-state-382767785200` (Block Public Access, `AES256`, versioning, native lockfile).
+- **Private S3 & OACs**: `staging`, `production`, `artifacts` buckets (`Block Public Access = true`, `AES256`, versioning) and 2 CloudFront OACs (`E1X4FAA7HE2NYG`, `E9AIJWQIU9XHD`).
+- **CI/CD & Monitoring**: `uc11-github-conn` (`AVAILABLE`), `uc11-static-website-cicd-build`, `uc11-static-website-cicd-invalidate`, 7-stage `uc11-static-website-cicd-pipeline` (`V2`), 2 CloudWatch log groups (14d), `codebuild-failure` alarm, and `uc11-static-website-cicd-dashboard`.
+- **Staging S3 Deployment**: Succeeded in pipeline executions `f400a223` & `6a764f3b` (`index.html` + `assets/` deployed to private `uc11-static-website-cicd-staging-382767785200`), and `StagingInvalidation` logged `TEMPORARY SKIP` before pausing at `ManualApproval`.
+
+### Pending in AWS (`5/34` CloudFront-Dependent Resources — Not Yet Provisioned)
+- **CloudFront Distributions (`2`)**: Staging and Production CloudFront distributions have **not yet been provisioned** due to AWS Support Case `179716521100392` (account CloudFront verification).
+- **Dependent Resources (`3`)**: Staging & Production S3 OAC bucket policies and `production_5xx` CloudWatch alarm.
+- **Live CloudFront URLs & Real Cache Invalidations**: **Not yet available**; invalidation stages currently log `TEMPORARY SKIP` and do not call CloudFront.
 
 | Check / Execution | Result |
 | :--- | :--- |
 | `npm run lint`, `npm test`, `npm run build`, `npm audit --audit-level=high` | **Passed** (`0` lint errors, minified `dist/`, `0` vulnerabilities) |
 | `terraform fmt -check -recursive terraform/` & `terraform validate` | **Passed** (`29/34` main + `4/4` bootstrap resources live in `us-east-1`) |
 | **CodePipeline Staging Runs (`f400a223`, `6a764f3b`)** | **Succeeded** (`Source` → `Build` → `StagingDeploy` → `StagingInvalidation` [`TEMPORARY SKIP`] → paused at `ManualApproval`) |
-| **Staging S3 Bucket** | `uc11-static-website-cicd-staging-382767785200` verified with `index.html` + `assets/` (`4` object versions) |
-| **Staging / Production CloudFront HTTPS URLs** | *Pending AWS Support Case `179716521100392` (CloudFront account verification)* |
 
 ---
 

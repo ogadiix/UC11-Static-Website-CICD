@@ -10,11 +10,11 @@
 >
 > We built a responsive, 8-section College IT Department static web application using HTML5, CSS3, modular JavaScript, and Vite, which minifies HTML, CSS, and JavaScript into `dist/` and displays environment (`STAGING` vs `PRODUCTION`) and build metadata from a single immutable artifact.
 >
-> Our infrastructure is 100% Infrastructure as Code in Terraform, deployed in `us-east-1` with a bootstrapped, encrypted, versioned S3 remote state bucket (`uc11-terraform-state-382767785200`) using native S3 state locking (`use_lockfile = true`). Staging and Production are completely isolated with separate private S3 buckets (all four Block Public Access settings enabled, SSE-S3 encryption, and versioning), separate CloudFront Origin Access Controls (OACs using SigV4), and separate CloudFront distributions enforcing HTTPS.
+> Our target infrastructure is 100% Infrastructure as Code in Terraform, deployed in `us-east-1` with a bootstrapped, encrypted, versioned S3 remote state bucket (`uc11-terraform-state-382767785200`) using native S3 state locking (`use_lockfile = true`). Staging and Production are designed with separate private S3 buckets (all four Block Public Access settings enabled, SSE-S3 encryption, and versioning), separate CloudFront Origin Access Controls (OACs using SigV4), and separate CloudFront distributions enforcing HTTPS.
 >
 > For CI/CD, pushing to the `develop` branch triggers our 7-stage **AWS CodePipeline V2** (`Source` → `Build` → `StagingDeploy` → `StagingInvalidation` → `ManualApproval` → `ProductionDeploy` → `ProductionInvalidation`) via OAuth-based **AWS CodeConnections**. CodeBuild enforces `npm ci`, linting, `npm audit --audit-level=high`, Vite minification, and artifact tests, deploys to Staging S3, pauses at `ManualApproval`, and promotes that exact same `BuildArtifact` to Production.
 >
-> Currently, 29 of 34 main AWS resources and all 4 bootstrap state resources are live in AWS, and Staging S3 deployments (`f400a223` and `6a764f3b`) have succeeded and paused cleanly at `ManualApproval`, while the two CloudFront distributions await AWS Support account verification (Case `179716521100392`)."
+> Currently, 29 of 34 main AWS resources and all 4 bootstrap state resources are live in AWS, and Staging S3 deployments (`f400a223` and `6a764f3b`) have succeeded (with invalidation logging `TEMPORARY SKIP`) and paused cleanly at `ManualApproval`, while the two CloudFront distributions are **not yet provisioned** pending AWS Support account verification (Case `179716521100392`)."
 
 ---
 
