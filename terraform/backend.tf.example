@@ -1,0 +1,11 @@
+# Copy to backend.tf after bootstrapping the Terraform state S3 bucket in us-east-1.
+# Do not commit real account-specific state bucket names if kept private.
+terraform {
+  backend "s3" {
+    bucket       = "uc11-terraform-state-<ACCOUNT_ID>"
+    key          = "uc11/terraform.tfstate"
+    region       = "us-east-1"
+    encrypt      = true
+    use_lockfile = true
+  }
+}
