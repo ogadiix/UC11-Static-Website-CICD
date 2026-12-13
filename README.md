@@ -1,86 +1,155 @@
 # UC11 – Static Website CI/CD with S3, CloudFront & Multi-Environment
 
-Academic DevOps Engineering project (**IT317E**) implementing a static College IT Department website hosted on private Amazon S3 buckets fronted by Amazon CloudFront with Origin Access Control (OAC), automated via AWS CodePipeline, AWS CodeBuild, and Terraform in **US East (N. Virginia) (`us-east-1`)**.
+**Course**: IT317E DevOps Engineering (B.Tech III Year IT)  
+**AWS Region**: US East (N. Virginia) (`us-east-1`)  
+**Repository**: `https://github.com/ogadiix/UC11-Static-Website-CICD` (`develop` & `main` branches)
 
 ---
 
-## Architecture Overview
+## 1. Problem Statement & Objectives
+
+### Problem Statement
+Static websites deployed via manual AWS Console uploads or public S3 website endpoints suffer from public bucket exposure, configuration drift between staging and production, stale CDN caches, and lack of automated quality/security gates.
+
+### Objectives
+1. Host a responsive, 8-section College IT Department static website on **private Amazon S3** buckets fronted by **Amazon CloudFront** with **Origin Access Control (OAC, SigV4)**.
+2. Enforce **HTTPS** (`redirect-to-https`) with optional `us-east-1` **ACM** custom-domain support.
+3. Implement a single **7-stage AWS CodePipeline** (`Source` → `Build` → `StagingDeploy` → `StagingInvalidation` → `ManualApproval` → `ProductionDeploy` → `ProductionInvalidation`).
+4. Automate CloudFront cache invalidations after each S3 deployment.
+5. Provision and manage both Staging and Production environments reproducibly using **Terraform** with remote S3 state and native locking.
+
+---
+
+## 2. Architecture & Well-Architected Rationale
 
 ```text
-GitHub (develop branch)
-  │  (AWS CodeConnections)
+Developer (git push to develop)
+  │
   ▼
-AWS CodePipeline (us-east-1)
+GitHub (ogadiix/UC11-Static-Website-CICD)
+  │  (AWS CodeConnections - OAuth)
+  ▼
+AWS CodePipeline V2 (us-east-1)
   ├── 1. Source                 (GitHub commit -> SourceArtifact)
-  ├── 2. Build                  (CodeBuild: npm ci, lint, audit, vite build -> BuildArtifact)
-  ├── 3. StagingDeploy          (Private Staging S3 Bucket)
-  ├── 4. StagingInvalidation    (CloudFront Staging Invalidation)
-  ├── 5. ManualApproval         (Human inspects Staging URL)
-  ├── 6. ProductionDeploy       (Same BuildArtifact -> Private Production S3 Bucket)
-  └── 7. ProductionInvalidation (CloudFront Production Invalidation)
+  ├── 2. Build                  (CodeBuild: npm ci, lint, npm audit, vite build, test -> BuildArtifact)
+  ├── 3. StagingDeploy          (Deploy BuildArtifact -> Private Staging S3)
+  ├── 4. StagingInvalidation    (CodeBuild -> Staging CloudFront invalidation / temporary skip)
+  ├── 5. ManualApproval         (Human inspects Staging before Production)
+  ├── 6. ProductionDeploy       (Same immutable BuildArtifact -> Private Production S3)
+  └── 7. ProductionInvalidation (CodeBuild -> Production CloudFront invalidation)
 ```
 
-See [docs/architecture.md](docs/architecture.md) for the full diagram, Well-Architected mapping, and why a VPC is not required.
+- **Why no VPC?** S3, CloudFront, CodePipeline, and CodeBuild are managed serverless services; adding a VPC with NAT Gateways and subnets would add cost and operational complexity with zero benefit.
+- **Full Diagram & Well-Architected Mapping**: [docs/architecture.md](docs/architecture.md) and [docs/region-configuration.md](docs/region-configuration.md).
 
 ---
 
-## Technology Stack & AWS Services
+## 3. Technology Stack & AWS Services
 
-- **Frontend**: HTML5, CSS3, ES Modules JavaScript, Vite (`dist/` minified bundle)
-- **IaC**: Terraform (`us-east-1` single provider; CloudFront & IAM global)
-- **AWS Services**: Amazon S3, Amazon CloudFront (OAC SigV4), AWS CodePipeline (V2), AWS CodeBuild, AWS CodeConnections, AWS IAM, Amazon CloudWatch, optional AWS ACM / Route 53 / SNS.
+- **Frontend**: HTML5, CSS3, ES Modules JavaScript, Vite (`dist/` minified bundle, `?env=staging` / `?env=production` environment indicator)
+- **IaC**: Terraform (`>= 1.6.0`, single `aws` provider in `us-east-1`; CloudFront & IAM global)
+- **AWS Services**: Amazon S3 (4 private buckets), Amazon CloudFront (OAC SigV4), AWS CodePipeline (V2), AWS CodeBuild (`BUILD_GENERAL1_SMALL`), AWS CodeConnections, AWS IAM, Amazon CloudWatch, optional AWS ACM / Route 53 / SNS.
 
 ---
 
-## Repository Structure
+## 4. Repository Structure
 
 ```text
 UC11-Static-Website-CICD/
-├── website/                  # College IT Department static frontend (8 sections)
-├── terraform/                # Modular Terraform (storage, cloudfront, iam, pipeline, monitoring)
-│   ├── bootstrap/            # Standalone remote state bucket bootstrap
+├── website/                  # 8-section College IT Department static frontend
+│   ├── index.html
+│   ├── css/styles.css
+│   ├── js/{config,data,main}.js
+│   └── assets/
+├── terraform/                # Modular Terraform (us-east-1)
+│   ├── main.tf, variables.tf, outputs.tf
+│   ├── storage.tf, cloudfront.tf, certificate-dns.tf
+│   ├── iam.tf, pipeline.tf, monitoring.tf
+│   ├── backend.tf.example
+│   ├── bootstrap/            # Standalone remote state S3 bucket
 │   └── environments/         # staging.tfvars & production.tfvars
-├── scripts/                  # Lint, artifact tests, invalidation & deployment verification
-├── docs/                     # Architecture, cost estimate, security, runbook & evidence checklist
-├── buildspec.yml             # CodeBuild build, lint, audit, minify & artifact spec
-├── package.json              # npm scripts (dev, build, lint, test)
-└── vite.config.js            # Vite + HTML/CSS/JS minification config
+├── scripts/                  # lint-site.mjs, test-site.mjs, invalidate-cloudfront.sh, verify-deployment.sh
+├── docs/                     # Architecture, cost, security, runbook, reliability plan, viva & evidence
+├── buildspec.yml             # CodeBuild install, lint, npm audit, vite build, test & dist/ artifact
+├── package.json              # dev, build, build:staging, build:production, preview, lint, test
+└── vite.config.js            # Vite + HTML/CSS/JS minification
 ```
 
 ---
 
-## Local Development & Verification
+## 5. Prerequisites & Local Development
+
+- **Required Tools**: Git, Node.js (`v24+`), npm, Terraform (`v1.6+`), AWS CLI v2 (configured via IAM/SSO profile — **never** commit access keys).
 
 ```bash
 npm install
 npm run lint
 npm run build
 npm test
-npm run dev
+npm audit --audit-level=high
+npm run dev   # http://localhost:5173/ (?env=staging and ?env=production)
 ```
 
 ---
 
-## Terraform & CI/CD Setup
+## 6. Terraform Setup, Staging/Production & Cleanup Commands
 
-Detailed deployment, CodeConnections OAuth authorization, rollback, and cleanup instructions are in [docs/deployment-runbook.md](docs/deployment-runbook.md).
+### Step 1 — Bootstrap Remote State (One-Time)
+```bash
+cd terraform/bootstrap
+terraform init
+terraform plan
+terraform apply
+```
 
-### Custom Domain & ACM Note
+### Step 2 — Provision Infrastructure (`terraform/`)
+Copy `terraform/backend.tf.example` to `terraform/backend.tf` (gitignored) with your bootstrapped state bucket, then:
+```bash
+cd terraform
+terraform fmt -recursive
+terraform init -migrate-state
+terraform validate
+terraform plan -out=uc11-main.tfplan
+terraform apply uc11-main.tfplan
+```
+- **Staging vs Production Separation**: Distinct S3 buckets (`...-staging-<account>`, `...-production-<account>`), distinct OACs, distinct CloudFront distributions, and environment-specific `.tfvars` (`environments/staging.tfvars`, `environments/production.tfvars`).
+- **Custom Domain & ACM Note**: `enable_custom_domain = false` initially (no custom domain owned); CloudFront default `*.cloudfront.net` HTTPS endpoints are used until a domain is attached in `terraform/certificate-dns.tf`.
 
-No custom domain is currently attached (`enable_custom_domain = false`). Staging and Production initially use CloudFront's default `https://<id>.cloudfront.net` HTTPS endpoints. Optional ACM + Route 53 resources are pre-built in `terraform/certificate-dns.tf` so a custom domain can be enabled later without redesigning the architecture.
+### Step 3 — Cleanup After Final Evaluation
+```bash
+cd terraform
+terraform destroy
+# Then empty uc11-terraform-state-<account> (including versions) and run:
+cd bootstrap
+terraform destroy
+```
 
 ---
 
-## Security, Monitoring & Cost
+## 7. Security, Monitoring, Rollback & Cost
 
-- **Security Controls**: [docs/security.md](docs/security.md)
-- **Cost Estimate (< \$1.00/mo)**: [docs/cost-estimate.md](docs/cost-estimate.md)
+- **Security**: All 4 S3 Block Public Access flags `true`, `AES256` SSE-S3 encryption, `DenyInsecureTransport`, OAC SigV4, least-privilege IAM, strict `npm audit --audit-level=high` gate — see [docs/security.md](docs/security.md).
+- **Monitoring**: CloudWatch log groups (14-day retention), `codebuild-failure` & `production-5xx` alarms, and `uc11-static-website-cicd-dashboard`.
+- **Rollback & Reliability**: S3 versioning + `BuildArtifact` restore + CloudFront invalidation runbook in [docs/deployment-runbook.md](docs/deployment-runbook.md) and controlled failure plan in [docs/reliability-test-plan.md](docs/reliability-test-plan.md).
+- **Cost Estimate**: **\$0.00 – \$0.40/month** in `us-east-1` within/near AWS Free Tier allowances — see [docs/cost-estimate.md](docs/cost-estimate.md).
+
+---
+
+## 8. Verified Test Results & Live Status
+
+| Check / Execution | Result |
+| :--- | :--- |
+| `npm run lint`, `npm test`, `npm run build`, `npm audit --audit-level=high` | **Passed** (`0` lint errors, minified `dist/`, `0` vulnerabilities) |
+| `terraform fmt -check -recursive terraform/` & `terraform validate` | **Passed** (`29/34` main + `4/4` bootstrap resources live in `us-east-1`) |
+| **CodePipeline Staging Runs (`f400a223`, `6a764f3b`)** | **Succeeded** (`Source` → `Build` → `StagingDeploy` → `StagingInvalidation` [`TEMPORARY SKIP`] → paused at `ManualApproval`) |
+| **Staging S3 Bucket** | `uc11-static-website-cicd-staging-382767785200` verified with `index.html` + `assets/` (`4` object versions) |
+| **Staging / Production CloudFront HTTPS URLs** | *Pending AWS Support Case `179716521100392` (CloudFront account verification)* |
+
+---
+
+## 9. Exam & Evidence Documentation
+
 - **Evidence Checklist**: [docs/evidence/README.md](docs/evidence/README.md)
-
----
-
-## Live URLs & Current Deployment Status
-
-- **Staging S3 & Pipeline**: Provisioned & verified in `us-east-1` (`uc11-static-website-cicd-pipeline` executions `f400a223` & `6a764f3b` deployed `dist/` to private `uc11-static-website-cicd-staging-382767785200` and paused at `ManualApproval`).
-- **Staging CloudFront HTTPS URL**: *Pending AWS Support Case `179716521100392` (CloudFront account verification)*
-- **Production CloudFront HTTPS URL**: *Pending CloudFront verification & `ManualApproval`*
+- **Viva Q&A (Blueprint Q36–Q54)**: [docs/viva-qa.md](docs/viva-qa.md)
+- **50-Question Exam Prep Pack**: [docs/exam-prep-pack.md](docs/exam-prep-pack.md)
+- **Viva Master Guide (3/5-min scripts + 30 hard Q&As)**: [docs/viva-master-guide.md](docs/viva-master-guide.md)
