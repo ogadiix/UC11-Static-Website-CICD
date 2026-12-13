@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="Department of Information Technology — Academic programs, faculty directory, research labs, events, and Cloud & DevOps engineering."
+    />
+    <meta name="theme-color" content="#0f2942" />
+    <title>Department of Information Technology | B.Tech IT</title>
+    <link rel="icon" type="image/svg+xml" href="./assets/dept-crest.svg" />
+    <link rel="stylesheet" href="./css/styles.css" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main-content">Skip to main content</a>
+
+    <!-- Top Environment & Deployment Utility Bar -->
+    <div id="env-bar" class="env-bar env-bar--staging" role="region" aria-label="Environment and build status">
+      <div class="container env-bar__inner">
+        <div class="env-bar__left">
+          <span id="env-badge" class="env-badge">STAGING</span>
+          <span id="env-message" class="env-bar__message">
+            Pre-production verification environment
+          </span>
+        </div>
+        <div class="env-bar__meta" aria-label="Build metadata">
+          <span>Version: <strong id="meta-version">1.0.0</strong></span>
+          <span aria-hidden="true">•</span>
+          <span>Commit: <strong id="meta-commit">local</strong></span>
+          <span aria-hidden="true">•</span>
+          <span>Target: <strong id="meta-target">S3 + CloudFront (OAC)</strong></span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Primary Header & Navigation -->
+    <header class="site-header" id="top">
+      <div class="container header__inner">
+        <a href="#home" class="brand" aria-label="Department of Information Technology Home">
+          <img
+            src="./assets/dept-crest.svg"
+            alt="IT Department Crest"
+            class="brand__logo"
+            width="40"
+            height="40"
+          />
+          <div class="brand__text">
+            <span class="brand__title">Dept. of Information Technology</span>
+            <span class="brand__subtitle">School of Engineering &amp; Computing</span>
+          </div>
+        </a>
+
+        <button
+          id="nav-toggle"
+          class="nav-toggle"
+          type="button"
+          aria-expanded="false"
+          aria-controls="primary-nav"
+          aria-label="Toggle navigation menu"
+        >
+          <span class="nav-toggle__bar"></span>
+          <span class="nav-toggle__bar"></span>
+          <span class="nav-toggle__bar"></span>
+        </button>
+
+        <nav id="primary-nav" class="primary-nav" aria-label="Primary navigation">
+          <ul class="nav-list">
+            <li><a href="#home" class="nav-link">Home</a></li>
+            <li><a href="#about" class="nav-link">About</a></li>
+            <li><a href="#faculty" class="nav-link">Faculty</a></li>
+            <li><a href="#courses" class="nav-link">Courses</a></li>
+            <li><a href="#labs" class="nav-link">Labs</a></li>
+            <li><a href="#research" class="nav-link">Research</a></li>
+            <li><a href="#events" class="nav-link">Events</a></li>
+            <li><a href="#contact" class="nav-link nav-link--cta">Contact</a></li>
+          </ul>
+        </nav>
+      </div>
+    </header>
+
+    <main id="main-content">
+      <!-- 1. Home / Hero Section -->
+      <section id="home" class="hero" aria-labelledby="hero-heading">
+        <div class="container hero__grid">
+          <div class="hero__content">
+            <p class="eyebrow">NBA Accredited &bull; B.Tech &amp; M.Tech in Information Technology</p>
+            <h1 id="hero-heading" class="hero__title">
+              Engineering Resilient Cloud, AI, and Distributed Systems
+            </h1>
+            <p class="hero__lead">
+              The Department of Information Technology prepares future-ready engineers through
+              hands-on DevOps automation, cloud-native architecture, cybersecurity, and applied
+              machine learning research.
+            </p>
+            <div class="hero__actions">
+              <a href="#courses" class="btn btn--primary">Explore Curriculum</a>
+              <a href="#research" class="btn btn--secondary">Research &amp; Labs</a>
+            </div>
+            <dl class="hero__stats" aria-label="Department highlights">
+              <div class="stat">
+                <dt>Active Students</dt>
+                <dd>640+</dd>
+              </div>
+              <div class="stat">
+                <dt>Faculty Members</dt>
+                <dd>26</dd>
+              </div>
+              <div class="stat">
+                <dt>Specialized Labs</dt>
+                <dd>8</dd>
+              </div>
+              <div class="stat">
+                <dt>Placement Rate</dt>
+                <dd>96%</dd>
+              </div>
+            </dl>
+          </div>
+          <div class="hero__visual">
+            <img
+              src="./assets/campus-hero.svg"
+              alt="Illustration of cloud architecture, CI/CD pipelines, and collaborative IT engineering"
+              class="hero__img"
+              width="520"
+              height="400"
+            />
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. About Department Section -->
+      <section id="about" class="section section--alt" aria-labelledby="about-heading">
+        <div class="container">
+          <header class="section__header">
+            <p class="section__eyebrow">About the Department</p>
+            <h2 id="about-heading" class="section__title">Academic Excellence Since 2001</h2>
+            <p class="section__subtitle">
+              Bridging foundational computer science with modern cloud infrastructure, DevSecOps,
+              and enterprise software engineering.
+            </p>
+          </header>
+
+          <div class="cards-grid cards-grid--3">
+            <article class="card">
+              <h3>Our Vision</h3>
+              <p>
+                To be a nationally recognized center of excellence in Information Technology
+                education, cloud systems research, and ethical digital innovation.
+              </p>
+            </article>
+            <article class="card">
+              <h3>Our Mission</h3>
+              <p>
+                Deliver outcome-based technical education with industry-aligned DevOps, AI, and
+                security curricula, fostering lifelong learning and leadership.
+              </p>
+            </article>
+            <article class="card">
+              <h3>Industry Integration</h3>
+              <p>
+                Collaborations with AWS Academy, GitHub Campus, and leading technology enterprises
+                provide students with real-world cloud architecture experience.
+              </p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. Faculty Directory Section -->
+      <section id="faculty" class="section" aria-labelledby="faculty-heading">
+        <div class="container">
+          <header class="section__header">
+            <p class="section__eyebrow">Faculty Directory</p>
+            <h2 id="faculty-heading" class="section__title">Meet Our Academic Leaders</h2>
+            <p class="section__subtitle">
+              Experienced researchers and practitioners guiding undergraduate and postgraduate
+              programs.
+            </p>
+          </header>
+
+          <div class="filter-bar" role="group" aria-label="Filter faculty by specialization">
+            <button type="button" class="filter-btn is-active" data-faculty-filter="all">
+              All Faculty
+            </button>
+            <button type="button" class="filter-btn" data-faculty-filter="Cloud & DevOps">
+              Cloud &amp; DevOps
+            </button>
+            <button type="button" class="filter-btn" data-faculty-filter="AI & Data Science">
+              AI &amp; Data Science
+            </button>
+            <button type="button" class="filter-btn" data-faculty-filter="Cybersecurity">
+              Cybersecurity
+            </button>
+          </div>
+
+          <div id="faculty-grid" class="cards-grid cards-grid--3" aria-live="polite"></div>
+        </div>
+      </section>
+
+      <!-- 4. Courses & Curriculum Section -->
+      <section id="courses" class="section section--alt" aria-labelledby="courses-heading">
+        <div class="container">
+          <header class="section__header">
+            <p class="section__eyebrow">Courses &amp; Curriculum</p>
+            <h2 id="courses-heading" class="section__title">Industry-Aligned B.Tech IT Tracks</h2>
+            <p class="section__subtitle">
+              Structured credit-based curriculum combining core computing fundamentals with
+              modern specialization electives.
+            </p>
+          </header>
+
+          <div class="filter-bar" role="group" aria-label="Filter courses by track">
+            <button type="button" class="filter-btn is-active" data-course-filter="all">
+              All Tracks
+            </button>
+            <button type="button" class="filter-btn" data-course-filter="Core">Core</button>
+            <button type="button" class="filter-btn" data-course-filter="Cloud & DevOps">
+              Cloud &amp; DevOps
+            </button>
+            <button type="button" class="filter-btn" data-course-filter="AI & Security">
+              AI &amp; Security
+            </button>
+          </div>
+
+          <div id="courses-grid" class="cards-grid cards-grid--2" aria-live="polite"></div>
+        </div>
+      </section>
+
+      <!-- 5. Laboratories Section -->
+      <section id="labs" class="section" aria-labelledby="labs-heading">
+        <div class="container">
+          <header class="section__header">
+            <p class="section__eyebrow">Laboratories</p>
+            <h2 id="labs-heading" class="section__title">Hands-On Computing Infrastructure</h2>
+            <p class="section__subtitle">
+              Purpose-built laboratories equipped for cloud automation, network defense, and
+              high-performance computing.
+            </p>
+          </header>
+
+          <div id="labs-grid" class="cards-grid cards-grid--2"></div>
+        </div>
+      </section>
+
+      <!-- 6. Research & Innovation Section -->
+      <section id="research" class="section section--alt" aria-labelledby="research-heading">
+        <div class="container">
+          <header class="section__header">
+            <p class="section__eyebrow">Research &amp; Innovation</p>
+            <h2 id="research-heading" class="section__title">Applied Research Clusters</h2>
+            <p class="section__subtitle">
+              Faculty and student teams solving real-world problems in edge computing, secure
+              CI/CD, and intelligent systems.
+            </p>
+          </header>
+
+          <div id="research-grid" class="cards-grid cards-grid--3"></div>
+        </div>
+      </section>
+
+      <!-- 7. Events & Announcements Section -->
+      <section id="events" class="section" aria-labelledby="events-heading">
+        <div class="container">
+          <header class="section__header">
+            <p class="section__eyebrow">Events &amp; Announcements</p>
+            <h2 id="events-heading" class="section__title">Department Notice Board</h2>
+            <p class="section__subtitle">
+              Upcoming workshops, hackathons, guest lectures, and academic deadlines.
+            </p>
+          </header>
+
+          <div id="events-list" class="events-list"></div>
+        </div>
+      </section>
+
+      <!-- 8. Contact Section -->
+      <section id="contact" class="section section--alt" aria-labelledby="contact-heading">
+        <div class="container contact__grid">
+          <div>
+            <p class="section__eyebrow">Contact Us</p>
+            <h2 id="contact-heading" class="section__title">Get in Touch with the Department</h2>
+            <p class="section__subtitle">
+              Have questions about admissions, research collaborations, or academic advising?
+              Reach out to our department office.
+            </p>
+
+            <dl class="contact-details">
+              <div>
+                <dt>Location</dt>
+                <dd>Block B, 3rd Floor, School of Engineering &amp; Computing</dd>
+              </div>
+              <div>
+                <dt>Email</dt>
+                <dd><a href="mailto:it-dept@university.edu">it-dept@university.edu</a></dd>
+              </div>
+              <div>
+                <dt>Phone</dt>
+                <dd>+91 (022) 2400-1180</dd>
+              </div>
+              <div>
+                <dt>Office Hours</dt>
+                <dd>Monday – Friday, 9:00 AM – 5:00 PM IST</dd>
+              </div>
+            </dl>
+          </div>
+
+          <form id="contact-form" class="contact-form" novalidate>
+            <h3>Send an Inquiry</h3>
+            <div class="form-group">
+              <label for="contact-name">Full Name</label>
+              <input
+                id="contact-name"
+                name="name"
+                type="text"
+                required
+                autocomplete="name"
+                placeholder="e.g., Aarav Kulkarni"
+              />
+            </div>
+            <div class="form-group">
+              <label for="contact-email">Email Address</label>
+              <input
+                id="contact-email"
+                name="email"
+                type="email"
+                required
+                autocomplete="email"
+                placeholder="you@example.edu"
+              />
+            </div>
+            <div class="form-group">
+              <label for="contact-topic">Topic</label>
+              <select id="contact-topic" name="topic">
+                <option value="Admissions">Admissions &amp; Curriculum</option>
+                <option value="Research">Research &amp; Labs</option>
+                <option value="Events">Workshops &amp; Events</option>
+                <option value="General">General Inquiry</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="contact-message">Message</label>
+              <textarea
+                id="contact-message"
+                name="message"
+                rows="4"
+                required
+                placeholder="Write your message..."
+              ></textarea>
+            </div>
+            <button type="submit" class="btn btn--primary btn--full">Submit Inquiry</button>
+            <p id="form-status" class="form-status" role="status" aria-live="polite"></p>
+          </form>
+        </div>
+      </section>
+    </main>
+
+    <!-- Footer with Deployment Verification Details -->
+    <footer class="site-footer">
+      <div class="container footer__grid">
+        <div>
+          <h2 class="footer__title">Department of Information Technology</h2>
+          <p class="footer__copy">
+            UC11 Static Website CI/CD &bull; Hosted on Private Amazon S3 + CloudFront (OAC) over
+            HTTPS.
+          </p>
+        </div>
+        <div class="deployment-card" aria-label="Deployment information">
+          <div class="deployment-card__row">
+            <span>Environment</span>
+            <strong id="footer-env">STAGING</strong>
+          </div>
+          <div class="deployment-card__row">
+            <span>Build Version</span>
+            <strong id="footer-version">1.0.0</strong>
+          </div>
+          <div class="deployment-card__row">
+            <span>Commit SHA</span>
+            <strong id="footer-commit">local</strong>
+          </div>
+          <div class="deployment-card__row">
+            <span>Built At</span>
+            <strong id="footer-time">--</strong>
+          </div>
+        </div>
+      </div>
+      <div class="container footer__bottom">
+        <p>&copy; <span id="current-year"></span> Department of Information Technology. All rights reserved.</p>
+        <a href="#top" class="back-to-top">Back to top &uarr;</a>
+      </div>
+    </footer>
+
+    <script type="module" src="./js/main.js"></script>
+  </body>
+</html>

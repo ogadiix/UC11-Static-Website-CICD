@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="40" height="40" role="img" aria-label="IT Department Crest">
+  <rect width="64" height="64" rx="14" fill="#0f2942"/>
+  <path d="M16 20L32 12L48 20V35C48 44.5 40.5 51.5 32 54C23.5 51.5 16 44.5 16 35V20Z" fill="#1d5fa7" stroke="#38bdf8" stroke-width="2.5"/>
+  <path d="M24 27L20 32L24 37M40 27L44 32L40 37M34 25L30 39" fill="none" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
