@@ -16,7 +16,7 @@ phases:
     commands:
       - echo "Running lint and security audit..."
       - npm run lint
-      - npm audit --audit-level=high || true
+      - npm audit --audit-level=high
 
   build:
     commands:

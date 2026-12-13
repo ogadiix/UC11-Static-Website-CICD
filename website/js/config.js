@@ -1,10 +1,20 @@
 /**
  * Environment-specific configuration for UC11.
- * Resolves STAGING vs PRODUCTION dynamically by hostname when deployed
- * from a single immutable build artifact, falling back to Vite build-time env.
+ * Resolves STAGING vs PRODUCTION dynamically so a single immutable BuildArtifact
+ * can be promoted from Staging to Production without rebuilding.
+ *
+ * Precedence:
+ * 1. Explicit URL query override (?env=production or ?env=staging)
+ * 2. Configured CloudFront or custom domain hostnames (populated after apply)
+ * 3. Build-time fallback (VITE_APP_ENV), defaulting safely to STAGING
  */
+
+// Populate with actual provisioned hostnames only after Terraform creates CloudFront.
+const STAGING_HOSTS = [];
+const PRODUCTION_HOSTS = [];
+
 export function getEnvironmentConfig() {
-  const host = typeof window !== 'undefined' ? window.location.hostname : '';
+  const host = typeof window !== 'undefined' ? window.location.hostname.toLowerCase() : '';
   const params =
     typeof window !== 'undefined' ? new URLSearchParams(window.location.search) : null;
   const queryEnv = params?.get('env')?.toUpperCase();
@@ -13,10 +23,10 @@ export function getEnvironmentConfig() {
 
   if (queryEnv === 'STAGING' || queryEnv === 'PRODUCTION') {
     envName = queryEnv;
-  } else if (host.startsWith('staging.') || host.includes('staging')) {
-    envName = 'STAGING';
-  } else if (host.startsWith('www.') || host.includes('prod')) {
+  } else if (PRODUCTION_HOSTS.includes(host) || host.startsWith('www.')) {
     envName = 'PRODUCTION';
+  } else if (STAGING_HOSTS.includes(host) || host.startsWith('staging.')) {
+    envName = 'STAGING';
   }
 
   const isProduction = envName === 'PRODUCTION';
@@ -30,6 +40,7 @@ export function getEnvironmentConfig() {
     buildVersion: import.meta.env.VITE_BUILD_VERSION || '1.0.0',
     commitSha: import.meta.env.VITE_COMMIT_SHA || 'local-dev',
     deployTarget: import.meta.env.VITE_DEPLOY_TARGET || 'S3 + CloudFront (OAC)',
-    buildTimestamp: import.meta.env.VITE_BUILD_TIMESTAMP || new Date().toISOString().slice(0, 16) + 'Z',
+    buildTimestamp:
+      import.meta.env.VITE_BUILD_TIMESTAMP || new Date().toISOString().slice(0, 16) + 'Z',
   };
 }
