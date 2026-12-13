@@ -64,6 +64,7 @@ resource "aws_cloudwatch_metric_alarm" "codebuild_failure" {
 }
 
 resource "aws_cloudwatch_metric_alarm" "production_5xx" {
+  count               = var.enable_cloudfront ? 1 : 0
   alarm_name          = "${local.name_prefix}-production-5xx"
   comparison_operator = "GreaterThanThreshold"
   evaluation_periods  = 1
@@ -76,7 +77,7 @@ resource "aws_cloudwatch_metric_alarm" "production_5xx" {
   treat_missing_data  = "notBreaching"
 
   dimensions = {
-    DistributionId = aws_cloudfront_distribution.production.id
+    DistributionId = aws_cloudfront_distribution.production[0].id
     Region         = "Global"
   }
 
@@ -92,60 +93,64 @@ resource "aws_cloudwatch_dashboard" "uc11" {
   dashboard_name = "${local.name_prefix}-dashboard"
 
   dashboard_body = jsonencode({
-    widgets = [
-      {
-        type   = "metric"
-        x      = 0
-        y      = 0
-        width  = 12
-        height = 6
-        properties = {
-          title  = "CodeBuild Succeeded vs Failed Builds"
-          region = var.aws_region
-          stat   = "Sum"
-          period = 300
-          metrics = [
-            ["AWS/CodeBuild", "SucceededBuilds", "ProjectName", aws_codebuild_project.build.name],
-            [".", "FailedBuilds", ".", "."]
-          ]
+    widgets = concat(
+      [
+        {
+          type   = "metric"
+          x      = 0
+          y      = 0
+          width  = 12
+          height = 6
+          properties = {
+            title  = "CodeBuild Succeeded vs Failed Builds"
+            region = var.aws_region
+            stat   = "Sum"
+            period = 300
+            metrics = [
+              ["AWS/CodeBuild", "SucceededBuilds", "ProjectName", aws_codebuild_project.build.name],
+              [".", "FailedBuilds", ".", "."]
+            ]
+          }
         }
-      },
-      {
-        type   = "metric"
-        x      = 12
-        y      = 0
-        width  = 12
-        height = 6
-        properties = {
-          title  = "CloudFront Requests (Staging vs Production)"
-          region = "us-east-1"
-          stat   = "Sum"
-          period = 300
-          metrics = [
-            ["AWS/CloudFront", "Requests", "DistributionId", aws_cloudfront_distribution.staging.id, "Region", "Global"],
-            [".", ".", ".", aws_cloudfront_distribution.production.id, ".", "."]
-          ]
+      ],
+      var.enable_cloudfront ? [
+        {
+          type   = "metric"
+          x      = 12
+          y      = 0
+          width  = 12
+          height = 6
+          properties = {
+            title  = "CloudFront Requests (Staging vs Production)"
+            region = "us-east-1"
+            stat   = "Sum"
+            period = 300
+            metrics = [
+              ["AWS/CloudFront", "Requests", "DistributionId", aws_cloudfront_distribution.staging[0].id, "Region", "Global"],
+              [".", ".", ".", aws_cloudfront_distribution.production[0].id, ".", "."]
+            ]
+          }
+        },
+        {
+          type   = "metric"
+          x      = 0
+          y      = 6
+          width  = 24
+          height = 6
+          properties = {
+            title  = "CloudFront Error Rates (4xx / 5xx)"
+            region = "us-east-1"
+            stat   = "Average"
+            period = 300
+            metrics = [
+              ["AWS/CloudFront", "4xxErrorRate", "DistributionId", aws_cloudfront_distribution.staging[0].id, "Region", "Global"],
+              [".", "5xxErrorRate", ".", aws_cloudfront_distribution.staging[0].id, ".", "."],
+              [".", "4xxErrorRate", ".", aws_cloudfront_distribution.production[0].id, ".", "."],
+              [".", "5xxErrorRate", ".", aws_cloudfront_distribution.production[0].id, ".", "."]
+            ]
+          }
         }
-      },
-      {
-        type   = "metric"
-        x      = 0
-        y      = 6
-        width  = 24
-        height = 6
-        properties = {
-          title  = "CloudFront Error Rates (4xx / 5xx)"
-          region = "us-east-1"
-          stat   = "Average"
-          period = 300
-          metrics = [
-            ["AWS/CloudFront", "4xxErrorRate", "DistributionId", aws_cloudfront_distribution.staging.id, "Region", "Global"],
-            [".", "5xxErrorRate", ".", aws_cloudfront_distribution.staging.id, ".", "."],
-            [".", "4xxErrorRate", ".", aws_cloudfront_distribution.production.id, ".", "."],
-            [".", "5xxErrorRate", ".", aws_cloudfront_distribution.production.id, ".", "."]
-          ]
-        }
-      }
-    ]
+      ] : []
+    )
   })
 }

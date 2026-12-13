@@ -156,17 +156,20 @@ data "aws_iam_policy_document" "codebuild_policy" {
     ]
   }
 
-  statement {
-    sid    = "AllowCloudFrontInvalidationOnlyOnProjectDistributions"
-    effect = "Allow"
-    actions = [
-      "cloudfront:CreateInvalidation",
-      "cloudfront:GetInvalidation"
-    ]
-    resources = [
-      aws_cloudfront_distribution.staging.arn,
-      aws_cloudfront_distribution.production.arn
-    ]
+  dynamic "statement" {
+    for_each = var.enable_cloudfront ? [1] : []
+    content {
+      sid    = "AllowCloudFrontInvalidationOnlyOnProjectDistributions"
+      effect = "Allow"
+      actions = [
+        "cloudfront:CreateInvalidation",
+        "cloudfront:GetInvalidation"
+      ]
+      resources = [
+        aws_cloudfront_distribution.staging[0].arn,
+        aws_cloudfront_distribution.production[0].arn
+      ]
+    }
   }
 }
 

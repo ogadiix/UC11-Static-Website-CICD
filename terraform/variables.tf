@@ -40,6 +40,12 @@ variable "cloudfront_price_class" {
   default     = "PriceClass_100"
 }
 
+variable "enable_cloudfront" {
+  description = "Enable CloudFront distributions and CloudFront-dependent bucket/IAM/alarm resources. Set false temporarily while AWS Support CloudFront verification is pending."
+  type        = bool
+  default     = false
+}
+
 variable "enable_custom_domain" {
   description = "Enable ACM certificate and custom domain aliases on CloudFront. Keep false until a domain is available."
   type        = bool

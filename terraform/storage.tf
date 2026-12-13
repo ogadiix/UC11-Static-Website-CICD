@@ -99,6 +99,8 @@ resource "aws_s3_bucket_lifecycle_configuration" "this" {
 # Restrictive S3 bucket policies: allow GetObject ONLY from matching CloudFront OAC
 # and deny non-HTTPS (insecure transport) requests.
 data "aws_iam_policy_document" "staging_bucket_policy" {
+  count = var.enable_cloudfront ? 1 : 0
+
   statement {
     sid     = "AllowCloudFrontStagingOAC"
     effect  = "Allow"
@@ -114,7 +116,7 @@ data "aws_iam_policy_document" "staging_bucket_policy" {
     condition {
       test     = "StringEquals"
       variable = "AWS:SourceArn"
-      values   = [aws_cloudfront_distribution.staging.arn]
+      values   = [aws_cloudfront_distribution.staging[0].arn]
     }
   }
 
@@ -142,13 +144,16 @@ data "aws_iam_policy_document" "staging_bucket_policy" {
 }
 
 resource "aws_s3_bucket_policy" "staging" {
+  count  = var.enable_cloudfront ? 1 : 0
   bucket = aws_s3_bucket.staging.id
-  policy = data.aws_iam_policy_document.staging_bucket_policy.json
+  policy = data.aws_iam_policy_document.staging_bucket_policy[0].json
 
   depends_on = [aws_s3_bucket_public_access_block.this]
 }
 
 data "aws_iam_policy_document" "production_bucket_policy" {
+  count = var.enable_cloudfront ? 1 : 0
+
   statement {
     sid     = "AllowCloudFrontProductionOAC"
     effect  = "Allow"
@@ -164,7 +169,7 @@ data "aws_iam_policy_document" "production_bucket_policy" {
     condition {
       test     = "StringEquals"
       variable = "AWS:SourceArn"
-      values   = [aws_cloudfront_distribution.production.arn]
+      values   = [aws_cloudfront_distribution.production[0].arn]
     }
   }
 
@@ -192,8 +197,9 @@ data "aws_iam_policy_document" "production_bucket_policy" {
 }
 
 resource "aws_s3_bucket_policy" "production" {
+  count  = var.enable_cloudfront ? 1 : 0
   bucket = aws_s3_bucket.production.id
-  policy = data.aws_iam_policy_document.production_bucket_policy.json
+  policy = data.aws_iam_policy_document.production_bucket_policy[0].json
 
   depends_on = [aws_s3_bucket_public_access_block.this]
 }

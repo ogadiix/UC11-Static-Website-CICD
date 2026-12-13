@@ -20,22 +20,22 @@ output "artifacts_bucket_name" {
 
 output "staging_cloudfront_id" {
   description = "Staging CloudFront distribution ID."
-  value       = aws_cloudfront_distribution.staging.id
+  value       = var.enable_cloudfront ? aws_cloudfront_distribution.staging[0].id : "PENDING_CLOUDFRONT_VERIFICATION"
 }
 
 output "staging_cloudfront_url" {
   description = "Live Staging HTTPS URL (default CloudFront domain)."
-  value       = "https://${aws_cloudfront_distribution.staging.domain_name}"
+  value       = var.enable_cloudfront ? "https://${aws_cloudfront_distribution.staging[0].domain_name}" : "PENDING_CLOUDFRONT_VERIFICATION"
 }
 
 output "production_cloudfront_id" {
   description = "Production CloudFront distribution ID."
-  value       = aws_cloudfront_distribution.production.id
+  value       = var.enable_cloudfront ? aws_cloudfront_distribution.production[0].id : "PENDING_CLOUDFRONT_VERIFICATION"
 }
 
 output "production_cloudfront_url" {
   description = "Live Production HTTPS URL (default CloudFront domain)."
-  value       = "https://${aws_cloudfront_distribution.production.domain_name}"
+  value       = var.enable_cloudfront ? "https://${aws_cloudfront_distribution.production[0].domain_name}" : "PENDING_CLOUDFRONT_VERIFICATION"
 }
 
 output "codeconnections_arn" {

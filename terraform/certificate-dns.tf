@@ -45,29 +45,29 @@ resource "aws_acm_certificate_validation" "site" {
 }
 
 resource "aws_route53_record" "staging_alias" {
-  count = var.enable_custom_domain && var.route53_zone_id != "" && var.staging_domain_name != "" ? 1 : 0
+  count = var.enable_cloudfront && var.enable_custom_domain && var.route53_zone_id != "" && var.staging_domain_name != "" ? 1 : 0
 
   zone_id = var.route53_zone_id
   name    = var.staging_domain_name
   type    = "A"
 
   alias {
-    name                   = aws_cloudfront_distribution.staging.domain_name
-    zone_id                = aws_cloudfront_distribution.staging.hosted_zone_id
+    name                   = aws_cloudfront_distribution.staging[0].domain_name
+    zone_id                = aws_cloudfront_distribution.staging[0].hosted_zone_id
     evaluate_target_health = false
   }
 }
 
 resource "aws_route53_record" "production_alias" {
-  count = var.enable_custom_domain && var.route53_zone_id != "" && var.production_domain_name != "" ? 1 : 0
+  count = var.enable_cloudfront && var.enable_custom_domain && var.route53_zone_id != "" && var.production_domain_name != "" ? 1 : 0
 
   zone_id = var.route53_zone_id
   name    = var.production_domain_name
   type    = "A"
 
   alias {
-    name                   = aws_cloudfront_distribution.production.domain_name
-    zone_id                = aws_cloudfront_distribution.production.hosted_zone_id
+    name                   = aws_cloudfront_distribution.production[0].domain_name
+    zone_id                = aws_cloudfront_distribution.production[0].hosted_zone_id
     evaluate_target_health = false
   }
 }

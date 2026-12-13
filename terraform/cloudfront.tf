@@ -24,6 +24,7 @@ locals {
 }
 
 resource "aws_cloudfront_distribution" "staging" {
+  count               = var.enable_cloudfront ? 1 : 0
   enabled             = true
   is_ipv6_enabled     = true
   comment             = "UC11 Staging Distribution (S3 REST + OAC)"
@@ -81,6 +82,7 @@ resource "aws_cloudfront_distribution" "staging" {
 }
 
 resource "aws_cloudfront_distribution" "production" {
+  count               = var.enable_cloudfront ? 1 : 0
   enabled             = true
   is_ipv6_enabled     = true
   comment             = "UC11 Production Distribution (S3 REST + OAC)"

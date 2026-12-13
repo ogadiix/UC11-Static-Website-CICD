@@ -78,6 +78,11 @@ resource "aws_codebuild_project" "invalidate" {
       phases:
         build:
           commands:
+            - |
+              if [ "$DISTRIBUTION_ID" = "PENDING_CLOUDFRONT_VERIFICATION" ]; then
+                echo "TEMPORARY SKIP: CloudFront distribution not yet provisioned (AWS Support Case 179716521100392). Cache invalidation skipped; NOT a live invalidation."
+                exit 0
+              fi
             - echo "Invalidating CloudFront distribution $DISTRIBUTION_ID"
             - INVALIDATION_ID=$(aws cloudfront create-invalidation --distribution-id "$DISTRIBUTION_ID" --paths "/*" --query 'Invalidation.Id' --output text)
             - echo "Created invalidation $INVALIDATION_ID; waiting for completion..."
@@ -178,7 +183,7 @@ resource "aws_codepipeline" "uc11" {
         EnvironmentVariables = jsonencode([
           {
             name  = "DISTRIBUTION_ID"
-            value = aws_cloudfront_distribution.staging.id
+            value = var.enable_cloudfront ? aws_cloudfront_distribution.staging[0].id : "PENDING_CLOUDFRONT_VERIFICATION"
             type  = "PLAINTEXT"
           }
         ])
@@ -199,9 +204,9 @@ resource "aws_codepipeline" "uc11" {
 
       configuration = merge(
         {
-          CustomData         = "Verify the Staging CloudFront URL before approving Production deployment."
-          ExternalEntityLink = "https://${aws_cloudfront_distribution.staging.domain_name}"
+          CustomData = "Verify the Staging deployment before approving Production deployment."
         },
+        var.enable_cloudfront ? { ExternalEntityLink = "https://${aws_cloudfront_distribution.staging[0].domain_name}" } : {},
         var.enable_sns_notifications ? { NotificationArn = aws_sns_topic.alerts[0].arn } : {}
       )
     }
@@ -243,7 +248,7 @@ resource "aws_codepipeline" "uc11" {
         EnvironmentVariables = jsonencode([
           {
             name  = "DISTRIBUTION_ID"
-            value = aws_cloudfront_distribution.production.id
+            value = var.enable_cloudfront ? aws_cloudfront_distribution.production[0].id : "PENDING_CLOUDFRONT_VERIFICATION"
             type  = "PLAINTEXT"
           }
         ])
