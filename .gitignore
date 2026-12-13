@@ -9,6 +9,7 @@ dist/
 
 # Terraform state, plans, and local cache
 .terraform/
+terraform/backend.tf
 *.tfstate
 *.tfstate.*
 *.tfplan
