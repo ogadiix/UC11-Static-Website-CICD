@@ -1,0 +1,19 @@
+{
+  "name": "uc11-static-website-cicd",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "UC11 - College IT Department Static Website with Multi-Environment CI/CD",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "build:staging": "VITE_APP_ENV=STAGING vite build",
+    "build:production": "VITE_APP_ENV=PRODUCTION vite build",
+    "preview": "vite preview",
+    "lint": "node scripts/lint-site.mjs",
+    "test": "node scripts/test-site.mjs"
+  },
+  "devDependencies": {
+    "vite": "^6.2.0"
+  }
+}
